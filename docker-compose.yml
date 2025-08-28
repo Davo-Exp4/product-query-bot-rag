@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # Main RAG pipeline API service
+  rag-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: product-query-bot-rag
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_LOG_LEVEL=info
+      - VECTOR_STORE_STORE_PATH=/app/chroma_db
+      - RAG_TOP_K_DOCUMENTS=3
+      - OPENAI_CHAT_MODEL=gpt-4o
+      - OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+    volumes:
+      - vector_data:/app/chroma_db
+      - document_data:/app/data/documents
+      - logs_data:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+  # Development service (optional)
+  rag-api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: product-query-bot-rag-dev
+    ports:
+      - "8001:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_RELOAD=true
+      - API_LOG_LEVEL=debug
+    volumes:
+      - .:/app
+      - vector_data_dev:/app/chroma_db
+    networks:
+      - rag-network
+    profiles:
+      - dev
+
+  # Nginx reverse proxy (for production deployment)
+  nginx:
+    image: nginx:alpine
+    container_name: rag-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - rag-api
+    networks:
+      - rag-network
+    profiles:
+      - production
+
+volumes:
+  vector_data:
+    driver: local
+  document_data:
+    driver: local
+  logs_data:
+    driver: local
+  vector_data_dev:
+    driver: local
+
+networks:
+  rag-network:
+    driver: bridge
