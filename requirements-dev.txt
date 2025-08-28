@@ -1,0 +1,17 @@
+# Testing
+pytest==8.3.3
+pytest-asyncio==0.24.0
+pytest-mock==3.14.0
+pytest-cov==6.0.0
+
+# Code Quality
+black==24.10.0
+flake8==7.1.1
+isort==5.13.2
+mypy==1.13.0
+
+# Development
+pre-commit==4.0.1
+
+# Additional dev tools
+ruff==0.8.2  # Fast linter alternative to flake8

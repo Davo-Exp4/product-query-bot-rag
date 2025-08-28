@@ -1,0 +1,26 @@
+# Core Framework
+fastapi==0.115.4
+uvicorn[standard]==0.32.0
+
+# LLM and Embeddings - Using compatible versions
+openai==1.54.4
+langchain==0.3.7
+langchain-openai==0.2.8
+langchain-community==0.3.7
+langgraph==0.2.45
+
+# Vector Store and ML - NumPy compatible with LangChain
+chromadb==0.5.23
+sentence-transformers==3.2.1
+numpy>=1.26.0,<2.0.0
+
+# Data Processing
+pydantic==2.10.2
+python-multipart==0.0.12
+
+# Environment Management
+python-dotenv==1.0.1
+
+# HTTP Client
+httpx==0.27.2
+requests==2.32.3
